@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AcademicHub — Classic Prototype</title>
+  <style>
+    /* Classic, clean styling */
+    :root{--accent:#2b6cb0;--muted:#6b7280;--bg:#f7fafc;--card:#ffffff}
+    html,body{height:100%;margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;color:#111;background:var(--bg)}
+    header{background:linear-gradient(90deg,#ffffff, #ecf2fb);border-bottom:1px solid #e6eef9;padding:18px 28px;display:flex;align-items:center;gap:18px}
+    .logo{display:flex;gap:10px;align-items:center}
+    .logo .mark{width:44px;height:44px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    nav{margin-left:auto;display:flex;gap:12px;align-items:center}
+    .btn{background:var(--accent);color:#fff;padding:8px 12px;border-radius:8px;border:none;cursor:pointer}
+    .container{display:grid;grid-template-columns:320px 1fr 360px;gap:18px;padding:18px}
+    .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 1px 4px rgba(16,24,40,.04);border:1px solid #e6eef9}
+    .sidebar .menu{display:flex;flex-direction:column;gap:8px}
+    .menu button{background:transparent;border:none;padding:10px;text-align:left;border-radius:8px;cursor:pointer}
+    .search{display:flex;gap:8px}
+    .main{min-height:70vh}
+    h2{margin:0 0 8px 0;font-size:18px}
+    p.small{color:var(--muted);font-size:13px}
+    textarea{width:100%;height:160px;padding:10px;border-radius:8px;border:1px solid #e6eef9}
+    input,select{padding:8px;border-radius:8px;border:1px solid #e6eef9}
+    .flex{display:flex;gap:8px;align-items:center}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .flashcard{padding:12px;border-radius:8px;border:1px dashed #e6eef9;background:#fbfcff}
+    .chat-area{height:420px;display:flex;flex-direction:column}
+    .messages{flex:1;overflow:auto;padding:8px;border-radius:8px;border:1px solid #eef3fb;background:#ffffff}
+    .msg{margin-bottom:8px}
+    .msg.me{text-align:right}
+    .video-placeholder{height:220px;border-radius:8px;background:linear-gradient(90deg,#f1f5f9,#fff);display:flex;align-items:center;justify-content:center;border:1px solid #e6eef9}
+    footer{padding:12px;text-align:center;color:var(--muted);font-size:13px}
+    .pill{padding:6px 10px;border-radius:20px;background:#eef7ff;color:var(--accent);font-weight:600}
+    .small-muted{font-size:12px;color:var(--muted)}
+    /* responsive */
+    @media (max-width:1000px){.container{grid-template-columns:1fr;padding:10px}.sidebar{order:2}.rightcol{order:3}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="mark">AH</div>
+      <div>
+        <div style="font-weight:700">AcademicHub</div>
+        <div class="small-muted">Classic prototype • all-in-one student workspace</div>
+      </div>
+    </div>
+
+    <div class="search">
+      <input id="globalSearch" placeholder="Search notes, courses, docs..." style="width:420px" />
+      <button class="btn" onclick="doSearch()">Search</button>
+    </div>
+
+    <nav>
+      <div class="pill">Signed in as Meteor Alpha</div>
+      <button class="btn" onclick="openAssistant()">Assistant</button>
+    </nav>
+  </header>
+
+  <div class="container">
+    <!-- LEFT: Navigation & Courses -->
+    <aside class="sidebar card">
+      <h3>Courses & Dashboard</h3>
+      <div class="small-muted">Active semester • 4 courses</div>
+      <div style="margin-top:12px" class="menu">
+        <button onclick="showPanel('notes')">📝 Notes</button>
+        <button onclick="showPanel('dashboard')">📊 Dashboard</button>
+        <button onclick="showPanel('flashcards')">🃏 Flashcards</button>
+        <button onclick="showPanel('study')">📚 Study Tools</button>
+        <button onclick="showPanel('research')">🔍 Research</button>
+        <button onclick="showPanel('collab')">🤝 Collaboration</button>
+        <button onclick="showPanel('meet')">🎥 Meetings</button>
+        <button onclick="showPanel('chat')">💬 Messages</button>
+        <button onclick="showPanel('settings')">⚙️ Settings</button>
+      </div>
+
+      <hr style="margin:12px 0;border:none;border-top:1px solid #eef6ff" />
+      <div>
+        <strong>Upcoming</strong>
+        <div class="small-muted">2 assignments due • 3 events</div>
+        <ul style="padding-left:18px">
+          <li>Math - Problem set (Due: <strong>Nov 20, 2025</strong>)</li>
+          <li>History - Essay draft (Due: <strong>Nov 22, 2025</strong>)</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- CENTER: Main workspace -->
+    <main class="main">
+
+      <section id="panel-notes" class="card" style="margin-bottom:12px">
+        <h2>Smart Note-Taking</h2>
+        <p class="small">Write notes, attach media, auto-summarize, create flashcards and quizzes.</p>
+
+        <div style="margin-top:10px" class="grid-2">
+          <div>
+            <label><strong>Note title</strong></label>
+            <input id="noteTitle" placeholder="Lecture — Linear Algebra" />
+            <label style="margin-top:8px"><strong>Note content</strong></label>
+            <textarea id="noteContent" placeholder="Type or paste lecture notes here..."></textarea>
+
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button onclick="saveNote()" class="btn">Save Note</button>
+              <button onclick="summarizeNote()">🤖 AI Summary</button>
+              <button onclick="generateFlashcardsFromNote()">Generate Flashcards</button>
+              <button onclick="startDictation()">🎙️ Voice-to-text</button>
+            </div>
+
+            <div style="margin-top:12px" class="small-muted">Attach rich media</div>
+            <input type="file" id="fileUpload" accept="image/*,.pdf" multiple onchange="attachFiles(event)" />
+            <div id="attachedList" style="margin-top:8px"></div>
+          </div>
+
+          <div>
+            <h3>Note Summary</h3>
+            <div id="noteSummary" style="min-height:120px;padding:10px;border-radius:8px;border:1px dashed #e6eef9;background:#fbfcff"></div>
+
+            <h3 style="margin-top:12px">Auto Flashcards</h3>
+            <div id="autoFlashcards"></div>
+
+            <h3 style="margin-top:12px">Semantic Search (local)</h3>
+            <p class="small">Find relevant notes by keyword similarity (client-side demo)</p>
+            <input id="searchNotes" placeholder="Search your notes" oninput="semanticSearch()" />
+            <div id="searchResults" style="margin-top:8px"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-dashboard" class="card" style="margin-bottom:12px;display:none">
+        <h2>Course & Assignment Management</h2>
+        <div class="grid-2">
+          <div>
+            <h3>Calendar & Deadlines</h3>
+            <div class="small-muted">Optimized schedule and reminders (demo)</div>
+            <div style="margin-top:8px">Next: <strong>Math Problem Set</strong> — due in 5 days</div>
+            <div style="margin-top:12px">
+              <button onclick="addAssignment()" class="btn">Add Assignment</button>
+              <button onclick="optimizeSchedule()">Optimize Study Schedule</button>
+            </div>
+          </div>
+          <div>
+            <h3>Progress</h3>
+            <p class="small-muted">Track grades and completion</p>
+            <div style="margin-top:8px">Math: 82% • History: 76% • Bio: 91%</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-flashcards" class="card" style="margin-bottom:12px;display:none">
+        <h2>Spaced-Repetition Flashcards</h2>
+        <p class="small">Simple Anki-like spaced review demo (localStorage)</p>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input id="newCardFront" placeholder="Front (question)" />
+          <input id="newCardBack" placeholder="Back (answer)" />
+          <button onclick="addFlashcard()" class="btn">Add Card</button>
+        </div>
+        <div id="flashcardsList" style="margin-top:12px"></div>
+        <div style="margin-top:12px">
+          <button onclick="reviewSession()" class="btn">Start Review</button>
+        </div>
+      </section>
+
+      <section id="panel-study" class="card" style="margin-bottom:12px;display:none">
+        <h2>Study Tools</h2>
+        <div class="grid-2">
+          <div>
+            <h3>Quiz Generator</h3>
+            <p class="small">Create a quick quiz from a note</p>
+            <button onclick="generateQuiz()">Generate Quiz from Current Note</button>
+            <div id="quizArea" style="margin-top:8px"></div>
+          </div>
+          <div>
+            <h3>Concept Map (light)</h3>
+            <p class="small">Simple node editor (static demo)</p>
+            <div style="padding:8px;border-radius:8px;border:1px dashed #e6eef9">[Concept map placeholder]</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-research" class="card" style="margin-bottom:12px;display:none">
+        <h2>Research Assistant & Writing</h2>
+        <p class="small">Upload PDFs, extract citations, and draft writing templates (demo)</p>
+        <div style="margin-top:8px">
+          <input type="file" id="pdfUpload" accept="application/pdf" onchange="fakeExtractCitations(event)" />
+          <div id="citations" style="margin-top:8px"></div>
+        </div>
+        <div style="margin-top:12px">
+          <h3>AI Co-writer (client-side demo)</h3>
+          <textarea id="draftArea" placeholder="Write your draft here..."></textarea>
+          <div style="margin-top:8px" class="flex">
+            <button onclick="improveDraft()" class="btn">Polish Draft</button>
+            <button onclick="checkGrammar()">Grammar Check</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-collab" class="card" style="margin-bottom:12px;display:none">
+        <h2>Group Work & Community</h2>
+        <div class="grid-2">
+          <div>
+            <h3>Shared Notes (versioning)</h3>
+            <p class="small">Collaborators can edit notes in real-time (UI demo)</p>
+            <div style="padding:8px;border-radius:8px;border:1px dashed #e6eef9">[Real-time editor placeholder]</div>
+          </div>
+          <div>
+            <h3>Group Chat</h3>
+            <div class="chat-area">
+              <div id="messages" class="messages"></div>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <input id="chatInput" placeholder="Message the group..." style="flex:1" />
+                <button onclick="sendMessage()" class="btn">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-meet" class="card" style="margin-bottom:12px;display:none">
+        <h2>Meetings & Video Conferencing</h2>
+        <p class="small">Zoom-like features demo: scheduling, screen share, breakout rooms.</p>
+        <div class="grid-2" style="margin-top:8px">
+          <div>
+            <h3>Schedule</h3>
+            <input id="meetingTitle" placeholder="Meeting title" />
+            <input id="meetingDate" type="date" />
+            <button onclick="scheduleMeeting()" class="btn">Schedule</button>
+          </div>
+          <div>
+            <h3>Instant Meeting</h3>
+            <div class="video-placeholder">[Video stream placeholder]</div>
+            <div style="margin-top:8px;display:flex;gap:8px">
+              <button class="btn" onclick="startInstantMeeting()">Start</button>
+              <button onclick="toggleMute()">Mute</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-chat" class="card" style="margin-bottom:12px;display:none">
+        <h2>Messaging & Communication</h2>
+        <p class="small">Text, voice notes, media sharing, groups, and status (demo)</p>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:8px">
+          <button onclick="openStatus()">Update Status</button>
+          <button onclick="openStories()">Stories</button>
+          <button onclick="openWebChat()" class="btn">Open Web Chat</button>
+        </div>
+      </section>
+
+      <section id="panel-settings" class="card" style="margin-bottom:12px;display:none">
+        <h2>Settings & Security</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div>
+            <label>Encryption</label>
+            <select><option>End-to-end for notes</option><option>Cloud encrypted</option></select>
+          </div>
+          <div>
+            <label>Login</label>
+            <select><option>Google</option><option>University SSO</option><option>Apple</option></select>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- RIGHT: Assistant, YouTube, Analytics -->
+    <aside class="rightcol">
+      <div class="card" style="margin-bottom:12px">
+        <h3>AI Assistant</h3>
+        <p class="small">Ask course-specific questions, get explanations and step-by-step solutions (demo).</p>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+          <input id="assistantQ" placeholder="Ask the assistant..." />
+          <button class="btn" onclick="askAssistant()">Ask</button>
+          <div id="assistantA" style="min-height:80px;padding:8px;border-radius:8px;border:1px solid #eef3fb;background:#fff;margin-top:6px"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px">
+        <h3>YouTube Learning</h3>
+        <p class="small">Embed and organize lesson videos</p>
+        <div style="margin-top:8px">
+          <input id="ytUrl" placeholder="YouTube video URL" />
+          <button onclick="embedYouTube()" class="btn">Embed</button>
+        </div>
+        <div id="ytEmbed" style="margin-top:8px"></div>
+      </div>
+
+      <div class="card">
+        <h3>Focus & Time</h3>
+        <p class="small">Pomodoro timer and habit tracker</p>
+        <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+          <button onclick="startPomodoro()">Start 25m</button>
+          <div id="timerDisplay">25:00</div>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <footer>
+    AcademicHub prototype — features demo • Not a production app
+  </footer>
+
+<script>
+// Simple in-browser data store
+const DB = {notes: JSON.parse(localStorage.getItem('ah_notes')||'[]'), flashcards: JSON.parse(localStorage.getItem('ah_cards')||'[]')}
+function persist(){localStorage.setItem('ah_notes', JSON.stringify(DB.notes));localStorage.setItem('ah_cards', JSON.stringify(DB.flashcards));}
+
+function showPanel(name){document.querySelectorAll('[id^=\"panel-\"]').forEach(p=>p.style.display='none');document.getElementById('panel-'+name).style.display='block'}
+
+// Notes
+function saveNote(){const t=document.getElementById('noteTitle').value||'Untitled';const c=document.getElementById('noteContent').value||'';const note={id:Date.now(),title:t,content:c,files:[]};DB.notes.unshift(note);persist();alert('Note saved (local demo)');renderNotesSummary();}
+
+function attachFiles(e){const list=document.getElementById('attachedList');list.innerHTML='';for(const f of e.target.files){const div=document.createElement('div');div.textContent=f.name;list.appendChild(div);} }
+
+function summarizeNote(){const txt=document.getElementById('noteContent').value; if(!txt) {alert('Write a note first');return}
+  // tiny extractive summary: pick top 3 longest sentences
+  const sents=txt.split(/(?<=[.!?])\\s+/).sort((a,b)=>b.length-a.length).slice(0,3).join(' ');
+  document.getElementById('noteSummary').textContent = sents;
+}
+
+function generateFlashcardsFromNote(){const txt=document.getElementById('noteContent').value; if(!txt){alert('Write a note first');return}
+  // naive: generate Q/A from headings or sentences
+  const lines=txt.split('\\n').filter(l=>l.trim());const cards=[];for(let i=0;i<Math.min(6,lines.length);i++){const front=lines[i].slice(0,80);const back='Summary: '+lines[i].slice(0,120);cards.push({front,back,score:0})}
+  DB.flashcards.push(...cards);persist();renderFlashcardsList();alert('Generated '+cards.length+' flashcards (local demo)');
+}
+
+// Semantic search (very small demo using keyword matching)
+function doSearch(){const q=document.getElementById('globalSearch').value.toLowerCase();if(!q) return alert('Type a search term');const hits=DB.notes.filter(n=> (n.title+n.content).toLowerCase().includes(q));const out=document.getElementById('searchResults');out.innerHTML='';hits.forEach(h=>{const d=document.createElement('div');d.textContent=h.title;out.appendChild(d)})}
+function semanticSearch(){const q=document.getElementById('searchNotes').value.toLowerCase();const out=document.getElementById('searchResults');out.innerHTML='';if(!q) return;DB.notes.filter(n=>n.content.toLowerCase().includes(q)||n.title.toLowerCase().includes(q)).slice(0,6).forEach(n=>{const d=document.createElement('div');d.className='small-muted';d.textContent=n.title;out.appendChild(d)})}
+
+// Flashcards
+function addFlashcard(){const f=document.getElementById('newCardFront').value;const b=document.getElementById('newCardBack').value;if(!f||!b) return alert('provide front and back');DB.flashcards.push({front:f,back:b,ef:2.5,interval:1,rev:0});persist();renderFlashcardsList();}
+function renderFlashcardsList(){const list=document.getElementById('flashcardsList');list.innerHTML='';DB.flashcards.forEach((c,i)=>{const d=document.createElement('div');d.className='flashcard';d.innerHTML=`<strong>${c.front}</strong><div class=\"small-muted\">${c.back}</div><button onclick=\"removeCard(${i})\">Remove</button>`;list.appendChild(d)})}
+function removeCard(i){DB.flashcards.splice(i,1);persist();renderFlashcardsList();}
+
+function reviewSession(){if(!DB.flashcards.length) return alert('No cards');let i=0;const card=DB.flashcards[i];const ok=confirm('Front: '+card.front+'\\n\\nShow answer?');if(ok){alert('Back: '+card.back)} }
+
+// Simple quiz generator
+function generateQuiz(){const txt=document.getElementById('noteContent').value;const area=document.getElementById('quizArea');area.innerHTML='';if(!txt) return area.textContent='Write or select a note to generate quiz';const sents=txt.split(/(?<=[.!?])\\s+/).filter(s=>s.length>20);const q=sents.slice(0,4).map((s,idx)=>({q:`What is the idea in sentence ${idx+1}?`,a:s.slice(0,100)}));q.forEach((qq,idx)=>{const d=document.createElement('div');d.innerHTML=`<strong>Q${idx+1}:</strong> ${qq.q}<div class=\"small-muted\">Answer: ${qq.a}</div>`;area.appendChild(d)}) }
+
+// Fake citation extractor from PDF (cannot parse PDF client-side here) - demo only
+function fakeExtractCitations(e){document.getElementById('citations').innerHTML='Detected citations:<ul><li>Smith et al., 2020 — On learning</li><li>Lee, 2019 — Study methods</li></ul>'}
+
+// Draft improvements (simple heuristics)
+function improveDraft(){const t=document.getElementById('draftArea');if(!t.value) return alert('Write a draft');t.value=t.value.replace(/\\s+\\n/g,'\\n').replace(/\\s{2,}/g,' ');alert('Draft polished (light client demo)')}
+function checkGrammar(){alert('Grammar check complete — minor suggestions (demo)')}
+
+// Chat & Assistant (local simulation)
+function sendMessage(){const v=document.getElementById('chatInput');if(!v.value) return;const m=document.createElement('div');m.className='msg me';m.textContent='You: '+v.value;document.getElementById('messages').appendChild(m);v.value='';setTimeout(()=>{const r=document.createElement('div');r.className='msg';r.textContent='TutorBot: Thanks — noted (simulated)';document.getElementById('messages').appendChild(r)},700)}
+function askAssistant(){const q=document.getElementById('assistantQ').value;if(!q) return;document.getElementById('assistantA').textContent='Thinking...';setTimeout(()=>{document.getElementById('assistantA').textContent='[Simulated answer] Key steps to solve: 1) Parse problem 2) Apply formula 3) Verify units.'},700)}
+
+// YouTube embed
+function embedYouTube(){const u=document.getElementById('ytUrl').value;const id=(u.match(/v=([\\w-]+)/)||u.match(/youtu.be\\/([\\w-]+)/)||[])[1];if(!id) return alert('Invalid URL (paste YouTube link)');document.getElementById('ytEmbed').innerHTML=`<iframe width=\"320\" height=\"180\" src=\"https://www.youtube.com/embed/${id}\" frameborder=\"0\" allowfullscreen></iframe>`}
+
+// Pomodoro
+let pomTimer=null;function startPomodoro(){let t=25*60;updateTimerDisplay(t);pomTimer=setInterval(()=>{t--;updateTimerDisplay(t);if(t<=0){clearInterval(pomTimer);alert('Pomodoro finished! Take a break.')}},1000)}
+function updateTimerDisplay(sec){const m=Math.floor(sec/60).toString().padStart(2,'0');const s=(sec%60).toString().padStart(2,'0');document.getElementById('timerDisplay').textContent=`${m}:${s}`}
+
+// Meetings
+function scheduleMeeting(){const t=document.getElementById('meetingTitle').value;const d=document.getElementById('meetingDate').value;if(!t||!d) return alert('Provide title and date');alert('Meeting scheduled: '+t+' on '+d)}
+function startInstantMeeting(){alert('Starting instant meeting (demo)')}
+function toggleMute(){alert('Toggled mute (demo)')}
+
+// Voice-to-text using Web Speech API (if available)
+let recognition=null;function startDictation(){if(!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)){alert('Speech recognition not supported in this browser');return}
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;recognition=new SpeechRec();recognition.lang='en-US';recognition.interimResults=false;recognition.onresult=function(e){const t=e.results[0][0].transcript;document.getElementById('noteContent').value += '\\n' + t};recognition.onend=function(){console.log('dictation ended')};recognition.start();}
+
+// small helpers
+function renderNotesSummary(){const s=document.getElementById('noteSummary');s.textContent='You have '+DB.notes.length+' notes saved (local)';renderFlashcardsList()}
+function openAssistant(){showPanel('research');document.getElementById('assistantQ').focus()}
+function addAssignment(){alert('Assignment added to calendar (demo)')}
+function optimizeSchedule(){alert('Schedule optimized (demo)')}
+function openStatus(){alert('Status updated (demo)')}
+function openStories(){alert('Stories opened (demo)')}
+function openWebChat(){showPanel('chat')}
+
+// boot
+renderNotesSummary();renderFlashcardsList();
+
+</script>
+</body>
+</html>
